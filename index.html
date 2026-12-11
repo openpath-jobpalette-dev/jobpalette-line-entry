@@ -80,7 +80,9 @@ function readSrc() {
   let s = q.get("src");
   const st = q.get("liff.state");
   if (!s && st) { try { s = new URLSearchParams(st.split("?")[1] || "").get("src"); } catch (e) {} }
-  return (s || "ig").replace(/[^\w-]/g, "").slice(0, 40) || "ig";
+  s = (s || "").replace(/[^\w-]/g, "").slice(0, 40);
+  try { if (s) sessionStorage.setItem("src", s); else s = sessionStorage.getItem("src") || ""; } catch (e) {}
+  return s || "ig";
 }
 
 async function post(path, body) {
@@ -93,8 +95,9 @@ async function post(path, body) {
 async function start() {
   if (PRIVACY_URL.startsWith("http")) $("pp").innerHTML = ' <a href="' + PRIVACY_URL + '" target="_blank" rel="noopener">プライバシーポリシー</a>';
   try {
-    await liff.init({ liffId: LIFF_ID });
     src = readSrc();
+    await liff.init({ liffId: LIFF_ID });
+    const after = readSrc(); if (after !== "ig") src = after;
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     idToken = liff.getIDToken() || "";
     try { isFriend = (await liff.getFriendship()).friendFlag; } catch (e) { isFriend = null; }
