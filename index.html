@@ -36,7 +36,7 @@
 
   <div class="card hidden" id="formCard">
     <h1>転職相談のお申し込み</h1>
-    <p class="lead">キャリアアドバイザーが、あなたに合う求人をLINEとお電話でご案内します。相談は無料です。</p>
+    <p class="lead">求人の応募時にこれらの情報が必要の為、入力をお願いいたします。</p>
     <form id="f" novalidate>
       <label for="name">お名前<span class="req">必須</span></label>
       <input id="name" name="name" autocomplete="name" placeholder="山田 太郎" maxlength="60">
@@ -46,10 +46,6 @@
       <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="090-1234-5678" maxlength="20">
       <div class="hint">お電話は「050」から始まる番号からおかけします。</div>
       <div class="err" id="e-phone"></div>
-
-      <label for="email">メールアドレス<span class="req">必須</span></label>
-      <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="example@mail.com" maxlength="120">
-      <div class="err" id="e-email"></div>
 
       <button id="btn" type="submit">申し込む</button>
       <div class="err center" id="e-all"></div>
@@ -102,8 +98,6 @@ async function start() {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     idToken = liff.getIDToken() || "";
     try { isFriend = (await liff.getFriendship()).friendFlag; } catch (e) { isFriend = null; }
-    const prof = liff.getDecodedIDToken() || {};
-    if (prof.email) $("email").value = prof.email;
     show("formCard");
     post("open", { idToken, src, isFriend }).catch(() => {});
   } catch (e) {
@@ -116,16 +110,12 @@ function validate() {
   let ok = true;
   const name = $("name").value.trim();
   const phone = $("phone").value.replace(/[^\d]/g, "");
-  const email = $("email").value.trim();
   $("e-name").textContent = name ? "" : "お名前を入力してください";
   if (!name) ok = false;
   const pOk = /^0[6789]0\d{8}$/.test(phone);
   $("e-phone").textContent = pOk ? "" : "携帯番号を正しく入力してください（例：090-1234-5678）";
   if (!pOk) ok = false;
-  const eOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-  $("e-email").textContent = eOk ? "" : "メールアドレスを正しく入力してください";
-  if (!eOk) ok = false;
-  return ok ? { name, phone, email } : null;
+  return ok ? { name, phone } : null;
 }
 
 $("f").addEventListener("submit", async (ev) => {
